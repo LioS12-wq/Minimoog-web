@@ -1,11 +1,18 @@
 const audio = new AudioContext();
 const osc = audio.createOscillator();
 const gain = audio.createGain();
+gain.gain.value = 0
+gain.connect(audio.destination);
 
-osc.type = "sawtooth";
-gain.gain.value = 0;
-osc.connect(gain).connect(audio.destination);
-osc.start(); 
+const detunes = [0, 7, -1200];
+const oscillators = detunes.map((cents) => {
+    const osc = audio.createOscillator();
+    osc.type = "sawtooth"
+    osc.detune.value = cents;
+    osc.connect(gain);
+    osc.start();
+    return osc;
+});
 
 const keys=["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
         "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
@@ -16,7 +23,9 @@ document.addEventListener("keydown", (Event) => {
     if (step === -1 || Event.repeat) return;
     audio.resume();
     current = Event.code;
-    osc.frequency.value = 220 * Math.pow(2, step / 12);
+    oscillators.forEach((osc) => {
+        osc.frequency.value = 220 * Math.pow(2, step / 12);
+    });
     gain.gain.setTargetAtTime(0.2, audio.currentTime, 0.01);
 });
 

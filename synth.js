@@ -1,7 +1,8 @@
 const audio = new AudioContext();
 const gain = audio.createGain();
 gain.gain.value = 0
-gain.connect(audio.destination);
+const master = audio.createGain();
+gain.connect(master).connect(audio.destination);
 const filter1 = audio.createBiquadFilter();
 const filter2 = audio.createBiquadFilter();
 filter1.type = "lowpass";
@@ -34,6 +35,26 @@ const keys=["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
         "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
 let current = null; 
 let firstNote = true;
+
+let lastStep = 0;
+
+function makeWave(harmonic) {
+    const real = new Float32Array(64);
+    const imag = new Float32Array(64);
+    for (let n = 1; n < 64; n++) [real[n], imag [n]] = harmonic(n);
+    return audio.createPeriodicWave(real, imag);
+}
+const pulse = (width) => makeWave( (n) => [
+    Math.sin(2 * Math.PI * n * width) / n,
+    (1 - Math.cos(2 * Math.PI * n * width)) / n,
+]);
+const waves = {
+    trisaw: makeWave( (n) => [0,
+        (n % 2 ? 1 : -1) / (n * Math.PI) +
+        4 * Math.sin(n * Math.PI / 2) / (Math.PI * Math.PI * n * n)]),
+    wide: pulse(0.25),
+    narrow: pulse(0.125),
+};
 
 function value(id) {
     return Number(document.getElementById(id).value);
@@ -87,6 +108,8 @@ document.addEventListener("keydown", (Event) => {
     gain.gain.setValueAtTime(gain.gain.value, now);
     gain.gain.linearRampToValueAtTime(0.1, now + attack);
     gain.gain.setTargetAtTime(0.1 * value("sustain"), now + attack, value("decay") / 3);
+    lastStep = step;
+    updateCutoff();
     filterOn();
 });
 
@@ -99,10 +122,16 @@ document.addEventListener("keyup", (event) => {
     filterOff();
 });
 
-document.getElementById("cutoff").addEventListener("input", (Event) => {
-    const freq = 50 * Math.pow(400, Number(Event.target.value));
+function updateCutoff() {
+    let freq = 50 * Math.pow(400, value("cutoff"));
+    if (checked("keytrack")) freq *= Math.pow(2, lastStep / 12);
     filter1.frequency.value = freq;
-    filter2.frequency.value = freq;
+    filter2.frequency.value = freq
+}
+
+document.getElementById("bend").addEventListener("change", (Event) => {
+    Event.target.value = 0;
+    updateSound();
 });
 
 document.getElementById("resonance").addEventListener("input", (Event) => {
@@ -111,7 +140,8 @@ document.getElementById("resonance").addEventListener("input", (Event) => {
 
 const oscSend = audio.createGain();
 const noiseSend = audio.createGain();
-const pitchMod = audio.createGain();
+const pitchMod = audio.createGain(); 
+
 const filterMod = audio.createGain();
 oscillators[2].osc.connect(oscSend);
 noise.connect(noiseSend);
@@ -129,12 +159,15 @@ function checked(id) {
 
 function updateSound() {
     oscillators.forEach(({ osc, level }, i) => { 
-        osc.type = document.getElementById("wave" + i).value;
-        osc.detune.value = value("range" + i) + value("detune" + i) + value("tune");
-        level.gain.value = value("level" + i);
-        });
-    noiseLevel.gain.value = value("noise");
-
+    const wave = document.getElementById("wave" + i).value;
+    if (waves [wave]) osc.setPeriodicWave(waves [wave]);
+    else osc.type = wave;
+    osc.detune.value = value("range" + i) + value("detune" + i) + value("tune") + value("bend");
+    level.gain.value = checked("on" + i) ? value("level" + i) : 0;
+    });
+    noiseLevel.gain.value = checked("noiseon" ) ? value("noise") : 0
+    master.gain.value = value("master");
+    updateCutoff();
     const useNoise = document.getElementById("modsource").value === "noise";
     oscSend.gain.value = useNoise ? 0 : 1;
     noiseSend.gain.value = useNoise ? 1 : 0;

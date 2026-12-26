@@ -9,13 +9,18 @@
     <p>Play with the keys A W S E D F T G Z H U J K</P>
     <label>Tune <input type="range" id="tune" min="-200" max="200" value="0"></label>
     <label>Glide <input type="range" id="glide" min="0" max="1" step="0.01" value="0"></label>
-        
+    <label>Pitch <input type="range" id="bend" min="-200" max="200" value="0"></label>
+    <label>Master <input type="range" id="master" min="0" max="1" step="0.01" value="0.8"></label>
     <fieldset>
+
         <legend>Oscillator 1</legend>
         <label>Wave <select id="wave0">
                 <option value="triangle">Triangle</option>
                 <option value="sawtooth" selected>Saw</option>
                 <option value="square">Square</option>
+                <option value="trisaw">Tri Saw </option>
+                <option value="wide">Wide Pulse</option>
+                <option value="narrow">Narrow Pulse</option>
              </select></label>
         <label>Octave <select id="range0">
                 <option value="-7200">LO</option>
@@ -27,6 +32,7 @@
             </select></label>
         <label>Detune <input type="range" id="detune0" min="-50" max="50" value="0"></label>
         <label>Volume <input type="range" id="level0" min="0" max="1" step="0.01" value="0.8"></label>
+        <label><input type="checkbox" id="on0" checked> On</label>
     </fieldset>
     
     <fieldset>
@@ -35,6 +41,9 @@
                 <option value="triangle">Triangle</option>
                 <option value="sawtooth" selected>Saw</option>
                 <option value="square">Square</option>
+                <option value="trisaw">Tri Saw </option>
+                <option value="wide">Wide Pulse</option>
+                <option value="narrow">Narrow Pulse</option>
              </select></label>
         <label>Octave
             <select id="range1">
@@ -47,6 +56,7 @@
             </select></label>
         <label>Detune <input type="range" id="detune1" min="-50" max="50" value="7"></label>
         <label>Volume <input type="range" id="level1" min="0" max="1" step="0.01" value="0.8"></label>
+        <label><input type="checkbox" id="on1" checked> On</label>
     </fieldset>
  
     <fieldset>
@@ -55,7 +65,10 @@
                 <option value="triangle">Triangle</option>
                 <option value="sawtooth" selected>Saw</option>
                 <option value="square">Square</option>
-             </select></label>
+                <option value="trisaw">Tri Saw </option>
+                <option value="wide">Wide Pulse</option>
+                <option value="narrow">Narrow Pulse</option>
+            </select></label>
         <label>Octave
             <select id="range2">
                 <option value="-7200">LO</option>
@@ -67,11 +80,16 @@
             </select></label>
         <label>Detune <input type="range" id="detune2" min="-50" max="50" value="0"></label>
         <label>Volume <input type="range" id="level2" min="0" max="1" step="0.01" value="0.8"></label>
+        <label><input type="checkbox" id="on2" checked> On</label>
     </fieldset>
 
     <label>Noise Volume <input type="range" id="noise" min="0" max="1" step="0.01" value="0"></label>
+    <label><input type="checkbox" id="noiseon" checked> Noise On</label>
+    
+
     <br>
-    <label>Cutoff <input type="range" id="cutoff" min="0" max="1" step="0.001" value="0.5"></label>
+    <label>Cutoff <input type="range" id="cutoff" min="0" max="1" step="0.001" value="0.5"></label><label><input type="checkbox" id="keytrack"> Filter Keyboard Control</label>
+    <br>
     <label>Resonance <input type="range" id="resonance" min="0" max="30" value="8"></label>
     <br>
     <label>Attack <input type="range" id="attack" min="0.01" max="2" step="0.01" value="0.01"></label>

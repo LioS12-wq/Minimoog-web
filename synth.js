@@ -25,6 +25,9 @@ const keys=["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
         "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
 let current = null; 
 
+function value(id) {
+    return Number(document.getElementById(id).value);
+}
 document.addEventListener("keydown", (Event) => {
     const step = keys.indexOf(Event.code);
     if (step === -1 || Event.repeat) return;
@@ -33,12 +36,20 @@ document.addEventListener("keydown", (Event) => {
     oscillators.forEach((osc) => {
         osc.frequency.value = 220 * Math.pow(2, step / 12);
     });
-    gain.gain.setTargetAtTime(0.1, audio.currentTime, 0.01);
+    const now = audio.currentTime;
+    const attack = value("attack");
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0.1, now + attack);
+    gain.gain.setTargetAtTime(0.1 * value("sustain"), now + attack, value("decay") / 3);
 });
 
 document.addEventListener("keyup", (event) => {
     if (event.code !==current) return;
-    gain.gain.setTargetAtTime(0, audio.currentTime, 0.05);
+    const now = audio.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.setTargetAtTime(0, now, value("decay") / 3); 
 });
 
 document.getElementById("cutoff").addEventListener("input", (Event) => {

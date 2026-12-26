@@ -33,6 +33,7 @@ noise.start();
 const keys=["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
         "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
 let current = null; 
+let firstNote = true;
 
 function value(id) {
     return Number(document.getElementById(id).value);
@@ -48,6 +49,7 @@ function filterOn() {
         filter.detune.linearRampToValueAtTime(peak, now + attack);
         filter.detune.setTargetAtTime(peak * value("fsustain"), now + attack, value("fdecay") / 3);
     });
+    
 }
 
 function filterOff() {
@@ -65,9 +67,19 @@ document.addEventListener("keydown", (Event) => {
     if (step === -1 || Event.repeat) return;
     audio.resume();
     current = Event.code;
-    oscillators.forEach(({ osc }) => {
-        osc.frequency.value = 220 * Math.pow(2, step / 12);
+    const freq = 220 * Math.pow(2, step / 12);
+    const glide = value("glide");
+    oscillators.forEach(({ osc}) => {
+        osc.frequency.cancelScheduledValues(audio.currentTime);
+        osc.frequency.setValueAtTime(osc.frequency.value, audio.currentTime);
+        if (glide === 0 || firstNote) {
+            osc.frequency.setValueAtTime(freq, audio.currentTime);
+        } else{
+            osc.frequency.setTargetAtTime(freq, audio.currentTime, glide / 3);
+        }
+        firstNote = false
     });
+
     const now = audio.currentTime;
     const attack = value("attack");
     gain.gain.cancelScheduledValues(now);

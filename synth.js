@@ -11,15 +11,24 @@ filter2.frequency.value = 1000;
 filter1.Q.value = 5;
 filter1.connect(filter2).connect(gain);
 
-const detunes = [0, 7, -1200];
-const oscillators = detunes.map((cents) => {
+const oscillators = [0, 1, 2].map(() => {
     const osc = audio.createOscillator();
-    osc.type = "sawtooth"
-    osc.detune.value = cents;
-    osc.connect(filter1);
+    const level = audio.createGain();
+    osc.connect(level).connect(filter1);
     osc.start();
-    return osc;
-});
+    return { osc, level };
+});  
+
+const buffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+const data = buffer.getChannelData(0);
+for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+const noise = audio.createBufferSource();
+noise.buffer = buffer;
+noise.loop = true;
+const noiseLevel = audio.createGain();
+noise.connect(noiseLevel).connect(filter1);
+noise.start();
 
 const keys=["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
         "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
@@ -33,7 +42,7 @@ document.addEventListener("keydown", (Event) => {
     if (step === -1 || Event.repeat) return;
     audio.resume();
     current = Event.code;
-    oscillators.forEach((osc) => {
+    oscillators.forEach(({ osc }) => {
         osc.frequency.value = 220 * Math.pow(2, step / 12);
     });
     const now = audio.currentTime;
@@ -61,3 +70,16 @@ document.getElementById("cutoff").addEventListener("input", (Event) => {
 document.getElementById("resonance").addEventListener("input", (Event) => {
     filter1.Q.value = Number(Event.target.value);
 });
+
+function updateSound() {
+    oscillators.forEach(({ osc, level }, i) => { 
+        osc.type = document.getElementById("wave" + i).value;
+        osc.detune.value = value("range" + i) + value("detune" + i) + value("tune");
+        level.gain.value = value("level" + i);
+        });
+    noiseLevel.gain.value = value("noise");
+}
+
+document.addEventListener("input", updateSound);
+document.addEventListener("change", (Event) => Event.target.blur());
+updateSound();

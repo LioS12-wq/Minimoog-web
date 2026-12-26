@@ -57,7 +57,6 @@ function filterOff() {
     [filter1, filter2].forEach((filter) => {
         filter.detune.cancelScheduledValues(now);
         filter.detune.setValueAtTime(filter.detune.value, now);
-        filter.detune.linearRampToValueAtTime(peak, now + attack)
         filter.detune.setTargetAtTime(0, now, value("fdecay") / 3);
     });
 }
@@ -69,7 +68,8 @@ document.addEventListener("keydown", (Event) => {
     current = Event.code;
     const freq = 220 * Math.pow(2, step / 12);
     const glide = value("glide");
-    oscillators.forEach(({ osc}) => {
+    oscillators.forEach(({ osc}, i) => {
+        if (i === 2 && !checked("osc3key")) return;
         osc.frequency.cancelScheduledValues(audio.currentTime);
         osc.frequency.setValueAtTime(osc.frequency.value, audio.currentTime);
         if (glide === 0 || firstNote) {
@@ -77,8 +77,9 @@ document.addEventListener("keydown", (Event) => {
         } else{
             osc.frequency.setTargetAtTime(freq, audio.currentTime, glide / 3);
         }
-        firstNote = false
+       
     });
+    firstNote = false
 
     const now = audio.currentTime;
     const attack = value("attack");
@@ -108,6 +109,24 @@ document.getElementById("resonance").addEventListener("input", (Event) => {
     filter1.Q.value = Number(Event.target.value);
 });
 
+const oscSend = audio.createGain();
+const noiseSend = audio.createGain();
+const pitchMod = audio.createGain();
+const filterMod = audio.createGain();
+oscillators[2].osc.connect(oscSend);
+noise.connect(noiseSend);
+[oscSend, noiseSend].forEach((send) => {
+    send.connect(pitchMod);
+    send.connect(filterMod);
+});
+oscillators.forEach(({ osc }) => pitchMod.connect(osc.detune));
+filterMod.connect(filter1.detune);
+filterMod.connect(filter2.detune);
+
+function checked(id) {
+    return document.getElementById(id).checked;
+}
+
 function updateSound() {
     oscillators.forEach(({ osc, level }, i) => { 
         osc.type = document.getElementById("wave" + i).value;
@@ -115,6 +134,17 @@ function updateSound() {
         level.gain.value = value("level" + i);
         });
     noiseLevel.gain.value = value("noise");
+
+    const useNoise = document.getElementById("modsource").value === "noise";
+    oscSend.gain.value = useNoise ? 0 : 1;
+    noiseSend.gain.value = useNoise ? 1 : 0;
+    pitchMod.gain.value = checked("modpitch") ? value("mod") * 600 : 0;
+    filterMod.gain.value = checked ("modfilter") ? value("mod") * 2400 : 0;
+
+    if (!checked("osc3key")) {
+        oscillators[2].osc.frequency.cancelScheduledValues(audio.currentTime);
+        oscillators[2].osc.frequency.value = 220;
+    }
 }
 
 document.addEventListener("input", updateSound);

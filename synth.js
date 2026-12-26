@@ -37,6 +37,29 @@ let current = null;
 function value(id) {
     return Number(document.getElementById(id).value);
 }
+
+function filterOn() {
+    const now = audio.currentTime;
+    const peak = value("amount");
+    const attack = value("fattack");
+    [filter1, filter2].forEach((filter) => {
+        filter.detune.cancelScheduledValues(now);
+        filter.detune.setValueAtTime(filter.detune.value, now);
+        filter.detune.linearRampToValueAtTime(peak, now + attack);
+        filter.detune.setTargetAtTime(peak * value("fsustain"), now + attack, value("fdecay") / 3);
+    });
+}
+
+function filterOff() {
+    const now = audio.currentTime;
+    [filter1, filter2].forEach((filter) => {
+        filter.detune.cancelScheduledValues(now);
+        filter.detune.setValueAtTime(filter.detune.value, now);
+        filter.detune.linearRampToValueAtTime(peak, now + attack)
+        filter.detune.setTargetAtTime(0, now, value("fdecay") / 3);
+    });
+}
+
 document.addEventListener("keydown", (Event) => {
     const step = keys.indexOf(Event.code);
     if (step === -1 || Event.repeat) return;
@@ -51,6 +74,7 @@ document.addEventListener("keydown", (Event) => {
     gain.gain.setValueAtTime(gain.gain.value, now);
     gain.gain.linearRampToValueAtTime(0.1, now + attack);
     gain.gain.setTargetAtTime(0.1 * value("sustain"), now + attack, value("decay") / 3);
+    filterOn();
 });
 
 document.addEventListener("keyup", (event) => {
@@ -59,6 +83,7 @@ document.addEventListener("keyup", (event) => {
     gain.gain.cancelScheduledValues(now);
     gain.gain.setValueAtTime(gain.gain.value, now);
     gain.gain.setTargetAtTime(0, now, value("decay") / 3); 
+    filterOff();
 });
 
 document.getElementById("cutoff").addEventListener("input", (Event) => {

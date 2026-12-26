@@ -1,15 +1,22 @@
 const audio = new AudioContext();
-const osc = audio.createOscillator();
 const gain = audio.createGain();
 gain.gain.value = 0
 gain.connect(audio.destination);
+const filter1 = audio.createBiquadFilter();
+const filter2 = audio.createBiquadFilter();
+filter1.type = "lowpass";
+filter2.type = "lowpass";
+filter1.frequency.value = 1000;
+filter2.frequency.value = 1000;
+filter1.Q.value = 5;
+filter1.connect(filter2).connect(gain);
 
 const detunes = [0, 7, -1200];
 const oscillators = detunes.map((cents) => {
     const osc = audio.createOscillator();
     osc.type = "sawtooth"
     osc.detune.value = cents;
-    osc.connect(gain);
+    osc.connect(filter1);
     osc.start();
     return osc;
 });
@@ -26,10 +33,20 @@ document.addEventListener("keydown", (Event) => {
     oscillators.forEach((osc) => {
         osc.frequency.value = 220 * Math.pow(2, step / 12);
     });
-    gain.gain.setTargetAtTime(0.2, audio.currentTime, 0.01);
+    gain.gain.setTargetAtTime(0.1, audio.currentTime, 0.01);
 });
 
 document.addEventListener("keyup", (event) => {
     if (event.code !==current) return;
     gain.gain.setTargetAtTime(0, audio.currentTime, 0.05);
+});
+
+document.getElementById("cutoff").addEventListener("input", (Event) => {
+    const freq = 50 * Math.pow(400, Number(Event.target.value));
+    filter1.frequency.value = freq;
+    filter2.frequency.value = freq;
+});
+
+document.getElementById("resonance").addEventListener("input", (Event) => {
+    filter1.Q.value = Number(Event.target.value);
 });

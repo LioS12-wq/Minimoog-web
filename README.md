@@ -7,7 +7,7 @@ Features:
 -Lowpass filter with cutoff, resonance and keybaord control
 -Seperate filter and loudness envelpes, with attack, decay and sustain
 -Modulation from oscillator 3 or noise => pitch and filter
--Tune, glide, pitch controö and master volume 
+-Tune, glide, pitch control and master volume 
 -Clickable piano keyboard
 
 How to play:

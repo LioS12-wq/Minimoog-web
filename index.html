@@ -7,10 +7,11 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <Body>
-    <h1>Minimoog Web</h1>
+    
     <p>Play with the keys A W S E D F T G Z H U J K</P>
 
     <div id="synth">
+           
         <fieldset>
             <label>Tune <input type="range" id="tune" min="-200" max="200" value="0"></label>
             <label>Glide <input type="range" id="glide" min="0" max="1" step="0.01" value="0"></label>
@@ -138,8 +139,11 @@
         <label><input type="checkbox" id="modfilter"> Filter</label>
         <label><input type="checkbox" id="osc3key" checked> Osc 3 Keyboard Control</label>
      </fieldset>
-    </div>
+     <h1 class="name"><img src="name.png" alt="Minimoog" height="200"></h1>
     
+    </div>
+   
     <script src="synth.js"></script>   
+    
 </Body>
 </html>

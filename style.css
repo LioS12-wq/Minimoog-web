@@ -38,3 +38,14 @@ label {
 input {
     accent-color: #e8a33d;
 }
+#synth {
+  position: relative;   /* Bezugspunkt für den Namen */
+}
+
+.name {
+  position: absolute;
+  left: 20px;           /* Abstand vom linken Rand */
+  bottom: 110px;        /* Höhe: größer = weiter oben */
+  margin: 0;
+  transform: translateY(50%);
+}

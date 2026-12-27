@@ -49,3 +49,27 @@ input {
   margin: 0;
   transform: translateY(50%);
 }
+#piano {
+    display: flex;
+    justify-content: center;
+    margin: 16px auto;
+
+
+}
+.key {
+    width: 60px;
+    height: 180px;
+    background: #ffffff;
+    border: 1px solid #000000;
+    border-radius: 0 0 5px 5px;
+    cursor: pointer;
+    touch-action: none;
+}
+.key.black {
+    width: 36px;
+    height: 110px;
+    margin: 0 -18px;
+    background: #000000;
+    z-index: 1;
+}
+.key:active { background: #ffba53; }

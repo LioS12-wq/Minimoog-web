@@ -19,3 +19,4 @@ Logo font: Streamster by Youssef Habchi
 
 Try it out here: https://lios12-wq.github.io/Minimoog-web/
 
+![](https://github.com/LioS12-wq/Minimoog-web/blob/577f1f61e4de98a28e9d7fbc0b30018256244480/Minimoog-web%20Screenshot.png)

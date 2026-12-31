@@ -16,3 +16,6 @@ Like the original, it plays one note at a time.
 
 Credits:
 Logo font: Streamster by Youssef Habchi
+
+Try it out here: https://lios12-wq.github.io/Minimoog-web/
+
